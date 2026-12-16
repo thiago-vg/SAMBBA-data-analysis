@@ -9,172 +9,291 @@ This repository contains the scripts developed for the manuscript:
 
 *Manuscript in preparation.*
 
-------------------------------------------------------------------------
+---
 
 # Overview
 
-This repository contains the complete workflow used to process, analyze
-and visualize observations collected during the **South American Biomass
-Burning Analysis (SAMBBA)** aircraft campaign.
+This repository contains the workflow developed to process, analyze, and visualize observations collected during the **South American Biomass Burning Analysis (SAMBBA)** aircraft campaign.
 
-The workflow combines aircraft measurements of aerosol chemical
-composition, optical properties and ancillary variables to investigate
-the relationship between aerosol composition and light scattering and
-absorption in biomass burning plumes.
+The workflow combines airborne measurements of aerosol chemical composition, optical properties, and ancillary atmospheric variables to investigate the relationships between aerosol composition and the light scattering and absorption properties of biomass-burning aerosols.
 
-The scripts reproduce the preprocessing, statistical analyses and
-publication-quality figures presented in the manuscript.
+The repository includes scripts for data downloading, preprocessing, quality assessment, statistical characterization, and machine-learning-based analysis. Multiple Linear Regression (MLR) and Random Forest (RF) approaches are used to investigate aerosol optical responses, identify the most influential predictors, and evaluate the concentration dependence of aerosol optical properties.
 
-------------------------------------------------------------------------
+Additional analyses assess the robustness of the estimated optical responses through flight-level sensitivity tests, alternative weighting approaches, hyperparameter optimization, and comparisons between Partial Dependence Plots (PDPs) and Accumulated Local Effects (ALE).
+
+---
 
 # Repository structure
 
-``` text
+```text
 .
 ├── README.md
 ├── data
 │   └── Download_files_all_sambba_edited.ipynb
+│
 └── processing and output
     ├── flights_io_commented.py
     ├── flight_processing_commented.py
+    │
     ├── Flight_plot_example.ipynb
-    ├── Summary_stats.ipynb
-    ├── Correlation_plots_documented.ipynb
-    └── RF_and_PDP.ipynb
+    ├── Flight_track_plot.ipynb
+    │
+    ├── Raw_data_analysis.ipynb
+    ├── Summary_stats_v2.ipynb
+    │
+    ├── RF_MLR_comparison.ipynb
+    ├── RF_tunning.ipynb
+    ├── RF_and_PDP_v3.ipynb
+    ├── RF_and_PDP_weighting_sensitivity.ipynb
+    ├── RF_and_PDP_LOFO.ipynb
+    └── RF_and_PDP_reanalysis_ALE_and_sythetic_control.ipynb
 ```
 
-------------------------------------------------------------------------
+---
 
 # Prerequisites
 
 These scripts were developed using the **Pangeo Notebook** Docker image.
 
--   https://hub.docker.com/r/pangeo/pangeo-notebook
--   https://www.pangeo.io/
+- https://hub.docker.com/r/pangeo/pangeo-notebook
+- https://www.pangeo.io/
 
 Ensure Docker is installed before running the notebooks.
 
-------------------------------------------------------------------------
+---
 
 # Installation
 
-1.  Pull the Docker image
+1. Pull the Docker image:
 
-``` bash
+```bash
 docker pull pangeo/pangeo-notebook:latest
 ```
 
-2.  Run the container
+2. Run the container:
 
-``` bash
+```bash
 docker run -p 8888:8888 -v $(pwd):/home/jovyan/work --rm pangeo/pangeo-notebook
 ```
 
-3.  Clone the repository
+3. Clone the repository:
 
-``` bash
-git clone https://github.com/thiago-vg/REPOSITORY_NAME.git
-cd REPOSITORY_NAME
+```bash
+git clone https://github.com/thiago-vg/SAMBBA-data-analysis.git
+cd SAMBBA-data-analysis
 ```
 
-4.  Open JupyterLab at `http://localhost:8888`.
+4. Open JupyterLab at `http://localhost:8888`.
 
-------------------------------------------------------------------------
+---
 
 # Scripts and workflow
 
-The scripts should be executed in the order shown below.
+The scripts are organized according to their main analytical purpose. The recommended execution sequence is described below.
 
 ## 1. Data download
 
--   **data/Download_files_all_sambba_edited.ipynb**
+**`data/Download_files_all_sambba_edited.ipynb`**
 
-Downloads the complete SAMBBA dataset from the CEDA Archive and
-organizes the directory structure required by the subsequent analyses.
+Downloads the SAMBBA airborne campaign datasets from the CEDA Archive and organizes the files into the directory structure required by the subsequent processing and analysis scripts.
 
 ## 2. Data preprocessing
 
--   **processing and output/flights_io_commented.py**
+**`processing and output/flights_io_commented.py`**
 
-Matches the files corresponding to each research flight across the
-different instrument datasets.
+Identifies and matches the files corresponding to each research flight across the different instrument datasets.
 
--   **processing and output/flight_processing_commented.py**
+**`processing and output/flight_processing_commented.py`**
 
-Loads, quality-controls and harmonizes the measurements from the FAAM
-core dataset, AMS, SP2, nephelometer and PCASP.
+Loads, quality-controls, and harmonizes measurements from the FAAM core dataset, AMS, SP2, nephelometer, and PCASP.
 
-These modules are imported automatically by the analysis notebooks.
-## 3. Exploratory analysis and visualization
+These Python modules provide the common data-processing functions imported by the analysis notebooks.
 
--   **Flight_plot_example.ipynb**
--   **Flight_track_plot.ipynb**
+## 3. Exploratory analysis and flight visualization
 
-Generates publication-quality figures illustrating flight tracks and vertical profiles used to inspect the harmonized SAMBBA dataset. This notebook produces **Figure 1 and 2** of the manuscript.
+**`Flight_plot_example.ipynb`**
 
-## 4. Summary statistics
+Provides examples of flight-level data visualization, including vertical profiles and the temporal evolution of selected aerosol and atmospheric variables. These plots support the inspection of the harmonized SAMBBA observations.
 
--   **Summary_stats.ipynb**
+**`Flight_track_plot.ipynb`**
 
-Computes descriptive statistics of the aerosol optical and chemical properties, generating the summary tables and composition figures used throughout the study. This notebook produces **Table 2** of the manuscript and **Figures S1–S11** of the Supporting Information.
+Generates spatial representations of the aircraft flight tracks, providing geographical context for the airborne measurements and their distribution across the Amazon and Cerrado regions.
 
-## 5. Correlation analysis
+## 4. Raw-data quality assessment
 
--   **Correlation_plots_documented.ipynb**
+**`Raw_data_analysis.ipynb`**
 
-Investigates the relationships between aerosol chemical, physical, and optical properties through correlation matrices and pairwise scatter plots. This notebook produces **Figures S12 and S13** of the Supporting Information.
+Investigates the quality, consistency, and observational coverage of the original SAMBBA measurements.
 
-## 6. Random Forest analysis
+The analysis includes:
 
--   **RF_and_PDP.ipynb**
+- Nephelometer operating conditions, including sample relative humidity, flow, temperature, and pressure.
+- Synchronization and harmonization of measurements from the different onboard instruments.
+- Evaluation of observational support across organic aerosol (OA) concentration ranges.
+- AMS measurement uncertainty assessment and quality-control filtering.
+- Evaluation of the impact of uncertainty-based filtering on high aerosol-loading observations.
 
-Implements the Random Forest analysis presented in the manuscript, including model training, performance evaluation, feature importance analysis, and Partial Dependence Profiles (PDPs) of the most influential predictors. This notebook produces **Figures 3–7** of the manuscript.
+This notebook provides the diagnostic assessment supporting the data-selection criteria adopted in the subsequent analyses.
 
-------------------------------------------------------------------------
+## 5. Summary statistics
+
+**`Summary_stats_v2.ipynb`**
+
+Processes and harmonizes the SAMBBA flight measurements and calculates descriptive statistics for the aerosol physicochemical and optical properties.
+
+The notebook combines observations from the selected research flights and generates summary tables containing sample counts, means, standard deviations, and concentration percentiles. It also characterizes the chemical composition of the sampled aerosol through the mass fractions of the measured chemical species.
+
+The resulting statistics provide an overview of the observational dataset used in the subsequent statistical modelling.
+
+## 6. MLR and Random Forest comparison
+
+**`RF_MLR_comparison.ipynb`**
+
+Compares Multiple Linear Regression (MLR) and Random Forest (RF) approaches for predicting aerosol scattering, absorption, and extinction.
+
+The analysis includes:
+
+- Model training and predictive performance evaluation.
+- Comparison of R², RMSE, and mean bias error (MBE).
+- Assessment of MLR regression coefficients and HC3 robust standard errors.
+- Flight-level bootstrap analysis of MLR coefficient uncertainty.
+- Leave-One-Flight-Out (LOFO) sensitivity analysis of MLR coefficients.
+- Variance Inflation Factor (VIF) assessment of multicollinearity among chemical predictors.
+- Comparison of predictive performance across different predictor configurations.
+
+## 7. Random Forest hyperparameter tuning and LOFO validation
+
+**`RF_tunning.ipynb`**
+
+Investigates the impact of hyperparameter optimization on Random Forest predictive performance using nested flight-level cross-validation.
+
+The analysis compares the baseline RF configuration (600 trees) with optimized models for three predictor configurations and three optical response variables: scattering, absorption, and extinction.
+
+The analysis includes:
+
+- Hyperparameter optimization using GridSearchCV.
+- Inner three-fold grouped cross-validation (GroupKFold).
+- Outer Leave-One-Flight-Out (LOFO) validation.
+- Comparison of baseline and optimized RF predictive performance.
+- Evaluation of R², RMSE, and MBE for individual held-out flights.
+- Assessment of predictor-range coverage between training and testing observations.
+- Analysis of flight-specific and aggregated performance differences.
+
+This notebook evaluates whether hyperparameter optimization improves model performance and generalization across independent research flights.
+
+## 8. Random Forest modelling and Partial Dependence analysis
+
+**`RF_and_PDP_v3.ipynb`**
+
+Investigates the relationships between aerosol chemical composition, contextual variables, and optical properties using Random Forest regression and Partial Dependence Plots (PDPs).
+
+The analysis includes:
+
+- RF model training using different combinations of aerosol chemical and contextual predictors.
+- Predictive performance evaluation for scattering, absorption, and extinction.
+- Feature importance analysis.
+- Manual PDP calculations for selected aerosol predictors.
+- Estimation of central (P5–P95) and upper-tail (P75–P95) PDP slopes.
+- Flight-level bootstrap assessment of PDP slope uncertainty.
+- Comparison of aerosol optical responses across predictor configurations.
+
+## 9. PDP weighting sensitivity analysis
+
+**`RF_and_PDP_weighting_sensitivity.ipynb`**
+
+Investigates the sensitivity of RF-derived PDP slopes to alternative weighting approaches based on between-tree prediction variability.
+
+Four regression approaches are compared:
+
+- Ordinary Least Squares (OLS).
+- Inverse-standard-deviation weighting.
+- Inverse-variance weighting.
+- Capped inverse-variance weighting.
+
+The analysis evaluates the resulting slope estimates, fitting uncertainties, and weight distributions. Additional diagnostics quantify the effective number of PDP grid points contributing to the weighted regressions and assess the potential influence of highly weighted concentration intervals.
+
+## 10. Flight-level sensitivity and LOFO validation
+
+**`RF_and_PDP_LOFO.ipynb`**
+
+Evaluates the robustness of RF-derived aerosol optical responses and model predictions to variability between individual research flights.
+
+Two complementary approaches are implemented:
+
+- **PDP-based LOFO sensitivity:** Evaluates changes in PDP curves and their corresponding slopes when individual research flights are excluded from the PDP reference dataset while keeping the original RF models fixed.
+- **Predictive LOFO cross-validation:** Retrains RF models while excluding one entire research flight at a time, using the excluded flight as an independent test dataset.
+
+The notebook also evaluates the incremental predictive contribution of carbon monoxide (CO) and investigates the stability of RF feature importance across the different held-out flights.
+
+## 11. ALE–PDP comparison and synthetic control experiment
+
+**`RF_and_PDP_reanalysis_ALE_and_sythetic_control.ipynb`**
+
+Provides additional methodological analyses to investigate the interpretation and robustness of RF-derived aerosol optical responses.
+
+Two complementary analyses are performed:
+
+- **ALE–PDP comparison:** Compares Partial Dependence Plots (PDPs) and Accumulated Local Effects (ALE) for selected aerosol predictors and optical responses. Central and upper-tail slopes are estimated, and differences between the two approaches are quantified using slope comparisons, correlation, and error metrics.
+- **Synthetic linear control experiment:** Generates synthetic aerosol optical responses with known linear predictor–response relationships and evaluates whether RF models and their PDP-derived slopes can recover the imposed relationships under different predictor configurations.
+
+These analyses assess the influence of predictor correlations on marginal response interpretation and investigate potential limitations of RF-based PDP slope estimation.
+
+---
 
 # Data sources
 
-The analyses use observations collected during the **SAMBBA aircraft
-campaign**.
+The analyses use airborne observations collected during the **SAMBBA aircraft campaign (September 2012)**.
 
-The original datasets can be obtained from the **CEDA Archive**.
+The original datasets are available through the **CEDA Archive**.
 
 Additional ancillary datasets include:
 
--   MODIS(2012) MCD12C1 Land Cover Type product
--   Avaliable at: [![MCD12C1](https://img.shields.io/badge/NASA-Earthdata-orange?logo=nasa)](https://www.earthdata.nasa.gov/data/catalog?keyword=MCD12C1)
-------------------------------------------------------------------------
+- **MODIS (2012) MCD12C1 Land Cover Type product.**
+
+  Available through [NASA Earthdata](https://www.earthdata.nasa.gov/data/catalog?keyword=MCD12C1).
+
+---
 
 # Workflow
 
-``` mermaid
+The following diagram summarizes the main processing and analysis workflow implemented in the repository.
+
+```mermaid
 graph TD;
+
 A["Download_files_all_sambba_edited.ipynb"] --> B["flights_io_commented.py"];
+
 B --> C["flight_processing_commented.py"];
+
 C --> D["Flight_plot_example.ipynb"];
 C --> E["Flight_track_plot.ipynb"];
-C --> F["Summary_stats.ipynb"];
-C --> G["Correlation_plots_documented.ipynb"];
-C --> H["RF_and_PDP.ipynb"];
+
+C --> F["Raw_data_analysis.ipynb"];
+C --> G["Summary_stats_v2.ipynb"];
+
+C --> H["RF_MLR_comparison.ipynb"];
+C --> I["RF_tunning.ipynb"];
+C --> J["RF_and_PDP_v3.ipynb"];
+
+J --> K["RF_and_PDP_weighting_sensitivity.ipynb"];
+J --> L["RF_and_PDP_LOFO.ipynb"];
+J --> M["RF_and_PDP_reanalysis_ALE_and_sythetic_control.ipynb"];
 ```
 
-------------------------------------------------------------------------
+---
 
 # Citation
 
 If you use these scripts in your research, please cite:
 
-> **Carbonaceous aerosol controls light scattering and absorption in
-> Amazonian biomass burning plumes: effective optical efficiencies and
-> their concentration-dependent limits**
+> **Mass-dependent optical behavior of carbonaceous aerosols in Amazonian biomass-burning plumes**
 
 *Manuscript in preparation.*
 
 Once the manuscript is published, the citation and DOI will be updated.
 
-------------------------------------------------------------------------
+---
 
 # Contact
 
-Questions, suggestions and contributions are welcome through GitHub
-Issues.
+Questions, suggestions, and contributions are welcome through [GitHub Issues](https://github.com/thiago-vg/SAMBBA-data-analysis/issues).
